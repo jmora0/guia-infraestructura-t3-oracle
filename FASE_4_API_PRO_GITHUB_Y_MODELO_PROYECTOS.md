@@ -7,7 +7,7 @@
 
 ## 0. Qué motor usar para cada trabajo (Mapa de decisión)
 
-Con esta infraestructura tienes **4 motores complementarios** y saber cuándo usar cada uno es lo que más cuota y tiempo ahorra:
+Con esta infraestructura tienes **4 motores complementarios** (y un **5º motor opcional** si eres estudiante) y saber cuándo usar cada uno es lo que más cuota y tiempo ahorra:
 
 | Recurso | Coste | Para qué usarlo | Para qué NO usarlo |
 | :--- | :--- | :--- | :--- |
@@ -15,6 +15,7 @@ Con esta infraestructura tienes **4 motores complementarios** y saber cuándo us
 | **Gemini API ($10/mes gratis)** | Incluido en Google AI Pro | Bots 24/7 en Oracle (Telegram/WhatsApp), scripts de cribado masivo, resúmenes por lotes. | Chat interactivo de programación (para eso ya tienes T3 Code). |
 | **Oracle Cloud Always Free** | 0 €/mes (4 OCPU ARM, 24 GB RAM) | Webapps 24/7, bots, bases de datos, Caddy HTTPS, automatizaciones ligeras. | Render pesado de IA/vídeo o modelos que requieren GPU dedicada. |
 | **Google Colab GPU (~200 CU/mes)** | Incluido en Google AI Pro | Tareas pesadas puntuales con GPU (**T4, L4, A100**): transcripción Whisper, separación de audio (Demucs), fine-tuning, visión/ML pesado. | Servicios 24/7 (las sesiones consumen Compute Units por hora y se apagan al terminar). |
+| **GitHub Student + Azure for Students** *(opcional)* | 0 €/año ($100 crédito/año sin tarjeta) | Voz TTS/STT (Azure Speech), OCR de PDFs/facturas (Document Intelligence), traducción, backups de Oracle en Azure Blob Storage, cómputo puntual `x86_64`, GitHub Models y dominio gratis 1 año. | Servicios 24/7 pesados (para 24/7 usa Oracle Always Free y no gastes el crédito de Azure). |
 
 ---
 
@@ -81,6 +82,16 @@ colab sessions
   ```
 - **Regla de ahorro de Compute Units:** pide siempre a T3 Code que **cierre/libere la sesión de Colab en cuanto termine de descargar el resultado** para que la GPU no siga consumiendo unidades en vacío.
 - **Integración opcional con T3 Code (`Usage → Limits`):** puedes exponer `colab usage` mediante un micro-puente HTTP local en `127.0.0.1:3790/usage` (con caché de 3 min) para ver tus Compute Units restantes directamente dentro de T3 Code junto a tu cuota de Antigravity.
+
+---
+
+## 1.6 GitHub Student Developer Pack + Microsoft Azure for Students (Opcional)
+
+Si eres estudiante (correo universitario/educativo o justificante de matrícula), puedes añadir un **5º motor gratuito** a tu infraestructura: **GitHub Pro / Student Pack** + **$100 USD/año en Microsoft Azure for Students sin tarjeta**.
+
+- **Flujo en dos pasos (por el tiempo de verificación):**
+  1. **Solicitar cuanto antes (tarda 2–7 días en aprobarse):** sigue la **Parte 1** de [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md) y deja apuntada la fecha en `ESTADO.md`.
+  2. **Cuando llegue la aprobación:** sigue las **Partes 2 y 3** de [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md) para activar Azure, instalar `az` CLI y registrar sus capacidades en el `AGENTS.md` de **T3 Code** y del **servidor Oracle** (para voz TTS/STT, OCR de PDFs, traducción, backups en Azure Blob Storage y cómputo puntual `x86_64`).
 
 ---
 

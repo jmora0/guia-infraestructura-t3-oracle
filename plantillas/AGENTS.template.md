@@ -8,7 +8,8 @@ Breve descripción en 2 líneas de lo que hace este proyecto.
 ## 2. Entorno y Comandos Clave
 - Entorno Python: `.venv/bin/python` (nunca instalar paquetes globalmente).
 - Despliegue (si aplica a Oracle): `./scripts/deploy.sh <app> [--dry-run]`.
-- Variables y API keys: `.env` local (ignorado por Git) o `~/.config/mi-infra/.env.shared`.
+- Variables y API keys: `.env` local (ignorado por Git) o `~/.config/mi-infra/.env.shared` (`chmod 600`).
+- **Recursos cloud disponibles:** Oracle Always Free (`ssh oracle`, 24/7 ARM64), Gemini API Pro ($10/mes), Colab GPU (~200 CU/mes). *(Si activaste GitHub Student Pack + Azure for Students, añade aquí: Azure `az` CLI activo con $100/año para Speech TTS/STT, Document Intelligence OCR, Translator, Blob Storage backups y cómputo puntual `x86_64`; nunca dejar VMs 24/7 en Azure.)*
 
 ## 3. Invariantes y Eficiencia de Tokens
 - **Modo uso vs. diseño:** en tareas rutinarias trabaja solo sobre los datos de entrada/salida sin alterar `scripts/` ni la arquitectura base salvo petición explícita.

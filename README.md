@@ -15,24 +15,28 @@ Guía modular, paso a paso y **diseñada para que la ejecute tu propia IA** con 
 
 ```mermaid
 flowchart LR
-    PC["Tu Mac / PC\nT3 Code + Antigravity (Google AI Pro)\nGit + gh CLI + Tailscale + colab CLI"]
-    GH["GitHub\nRepositorios privados\n(Git automático por hitos)"]
+    PC["Tu Mac / PC\nT3 Code + Antigravity (Google AI Pro)\nGit + gh CLI + Tailscale + colab + az CLI"]
+    GH["GitHub (+ Student Pack opcional)\nRepositorios privados · Actions · Models"]
     API["Google AI Studio / Gemini API\n(Crédito gratis $10/mes Pro)"]
     GPU["Google Colab GPU\n(~200 CU/mes Pro: T4 / L4 / A100)\nJobs pesados bajo demanda"]
     OCI["Oracle Cloud Always Free\nUbuntu 24.04 ARM64 · 4 OCPU · 24 GB RAM\nDocker + Caddy HTTPS + DuckDNS"]
+    AZ["Azure for Students (Opcional)\n$100/año sin tarjeta\nSpeech · OCR · Blob Backups · x86 puntual"]
 
     PC -- "SSH privado vía Tailscale\n(ssh oracle + deploy.sh)" --> OCI
     PC -- "Push por hitos" --> GH
     PC -- "Scripts / cribado masivo" --> API
     PC -- "colab run --gpu T4/A100" --> GPU
+    PC -- "az CLI / servicios puntuales" --> AZ
     OCI -- "Bots / Webapps 24/7 con IA" --> API
+    OCI -- "OCR · TTS · Backups Blob" --> AZ
 ```
 
-Tu suscripción **Google AI Pro** + **Oracle Cloud Always Free** te da **4 motores complementarios** coordinados desde **T3 Code**:
+Tu suscripción **Google AI Pro** + **Oracle Cloud Always Free** te da **4 motores complementarios** (ampliables a **5** si eres estudiante) coordinados desde **T3 Code**:
 1. **Centro de mando en tu Mac/PC (T3 Code + Antigravity):** programa, gestiona tus proyectos, sube cambios a GitHub y administra tu servidor remoto por SSH.
 2. **Servidor en la nube 24/7 gratis (Oracle Cloud Always Free):** hasta **4 OCPU ARM64, 24 GB RAM y 200 GB de disco** con Docker, **DuckDNS** (subdominio gratuito), **Caddy** (HTTPS automático) y acceso privado vía **Tailscale** (`ssh oracle`) para publicar tus propias **aplicaciones web** y bots.
 3. **API de IA gratuita mensual ($10 USD/mes):** crédito incluido con Google AI Pro en Google AI Studio para tus bots 24/7 y automatizaciones.
 4. **GPUs en la nube incluidas (~200 Compute Units/mes en Google Colab):** acceso desde la terminal de T3 Code (`google-colab-cli`) a GPUs T4, L4 o A100 para trabajos pesados bajo demanda.
+5. ***(Opcional si eres estudiante)* GitHub Student Pack + Azure for Students ($100 USD/año sin tarjeta):** servicios cognitivos (voz TTS/STT, OCR de PDFs, traducción), backups de Oracle en Azure Blob Storage, cómputo puntual `x86_64`, GitHub Pro/Models y dominio propio gratis 1 año.
 
 ---
 
@@ -45,6 +49,7 @@ Tu suscripción **Google AI Pro** + **Oracle Cloud Always Free** te da **4 motor
 | **3** | [**`FASE_2_SERVIDOR_ORACLE_GRATIS.md`**](FASE_2_SERVIDOR_ORACLE_GRATIS.md) | Tú (web) + **T3 Code** | Conseguir tu VM gratuita **ARM64 (4 OCPU / 24 GB RAM)** en Oracle Cloud, generar claves SSH y abrir puertos 80/443. |
 | **4** | [**`FASE_3_RED_SEGURA_Y_STACK_BASE.md`**](FASE_3_RED_SEGURA_Y_STACK_BASE.md) | **T3 Code** (autónomo) | Configurar **Tailscale**, `ssh oracle`, **Docker**, **DuckDNS + Caddy HTTPS**, publicación de apps web, `deploy.sh` y backups. |
 | **5** | [**`FASE_4_API_PRO_GITHUB_Y_MODELO_PROYECTOS.md`**](FASE_4_API_PRO_GITHUB_Y_MODELO_PROYECTOS.md) | **T3 Code** + Tú | Reclamar **$10/mes gratis de Gemini API**, activar **GPUs de Google Colab (200 CU/mes)**, GitHub automático y modelo low-token. |
+| **Extra** | [**`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`**](EXTRA_GITHUB_AZURE_ESTUDIANTES.md) | Tú (Día 0) + **T3 Code** (tras aprobación) | Solicitar **GitHub Student Pack** (tarda 2–7 días), activar **Azure for Students ($100/año)** y registrarlo en **T3 Code** y **Oracle** para voz, OCR, backups y cómputo `x86_64`. |
 | **Recursos** | [**`plantillas/`**](plantillas/) | **T3 Code** | Plantillas listas para copiar: [`AGENTS.template.md`](plantillas/AGENTS.template.md), [`ESTADO.template.md`](plantillas/ESTADO.template.md), [`gitignore.template`](plantillas/gitignore.template) y [`deploy.sh`](plantillas/deploy.sh). |
 
 ---
@@ -55,3 +60,4 @@ Tu suscripción **Google AI Pro** + **Oracle Cloud Always Free** te da **4 motor
 - Tu cuenta principal de **Google AI Pro** (`@gmail.com` titular del plan, para incluir también el crédito de $10/mes de API y las ~200 CU/mes de Colab).
 - Una cuenta gratuita de **GitHub** (con acceso a este repositorio).
 - Una tarjeta de débito/crédito válida para la verificación de identidad de **Oracle Cloud** (retención temporal de ~1 € que se devuelve; 0,00 €/mes en recursos Always Free).
+- *(Opcional)* Si eres estudiante, tu **correo educativo o justificante de matrícula** para solicitar el **GitHub Student Pack + Azure for Students ($100/año sin tarjeta)** en [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md).

@@ -135,5 +135,6 @@ Haz esto en orden:
 2. Verifica mi sesión de GitHub (`gh auth status`); si falta, guíame para hacer `gh auth login` y configura `gh auth setup-git` más mi `git config --global user.name` y `user.email`.
 3. Clona el repositorio privado de la guía (`jmora0/guia-infraestructura-t3-oracle`) dentro de `docs/guia/` (sin el `.git` o como referencia de lectura) para tener aquí las Fases 2, 3, 4 y la carpeta `plantillas/`.
 4. Inicializa el repositorio Git de `infraestructura-local` y el de `../servidor-oracle` usando las plantillas de `docs/guia/plantillas/` (`AGENTS.md`, `ESTADO.md`, `.gitignore`).
-5. En cuanto esté listo, lee `docs/guia/FASE_2_SERVIDOR_ORACLE_GRATIS.md` y guíame paso a paso para crear mi servidor gratuito en Oracle Cloud.
+5. Pregúntame si tengo correo de estudiante: si es así, recuérdame enviar ya la solicitud de **GitHub Student Developer Pack** siguiendo la Parte 1 de `docs/guia/EXTRA_GITHUB_AZURE_ESTUDIANTES.md` (porque tarda 2-7 días en aprobarse) y apúntalo en `ESTADO.md` para configurarlo cuando llegue la aprobación.
+6. En cuanto esté listo, lee `docs/guia/FASE_2_SERVIDOR_ORACLE_GRATIS.md` y guíame paso a paso para crear mi servidor gratuito en Oracle Cloud.
 ```
