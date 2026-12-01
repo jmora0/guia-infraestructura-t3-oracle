@@ -1,0 +1,24 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*credentials*.json
+*service_account*.json
+
+# Entornos y cachés
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+
+# Datos locales, bases de datos y salidas
+data/
+outputs/
+busquedas/
+*.db
+*.sqlite
+*.log
