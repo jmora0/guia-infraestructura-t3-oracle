@@ -58,6 +58,6 @@ Tu suscripción **Google AI Pro** + **Oracle Cloud Always Free** te da **4 motor
 
 - Un **Mac** (macOS) o **PC** (Windows 10/11 o Linux).
 - Tu cuenta principal de **Google AI Pro** (`@gmail.com` titular del plan, para incluir también el crédito de $10/mes de API y las ~200 CU/mes de Colab).
-- Una cuenta gratuita de **GitHub** (con acceso a este repositorio).
+- Una cuenta gratuita de **GitHub** (para guardar tus propios proyectos).
 - Una tarjeta de débito/crédito válida para la verificación de identidad de **Oracle Cloud** (retención temporal de ~1 € que se devuelve; 0,00 €/mes en recursos Always Free).
 - *(Opcional)* Si eres estudiante, tu **correo educativo o justificante de matrícula** para solicitar el **GitHub Student Pack + Azure for Students ($100/año sin tarjeta)** en [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md).

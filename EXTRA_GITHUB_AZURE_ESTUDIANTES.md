@@ -148,9 +148,13 @@ Añade estas líneas en `servidor-oracle/AGENTS.md`:
 ```
 
 ### 3.3 En el servidor Oracle (opcional: backups a Azure Blob Storage con `rclone`)
-Si activas una **Storage Account** en Azure (con un contenedor privado `oracle-backups`), T3 Code puede configurar el remoto en Oracle en 1 paso:
+Si activas una **Storage Account** en Azure (con un contenedor privado `oracle-backups`), T3 Code puede configurar el remoto en Oracle sin dejar la clave en el historial de comandos (`rclone config` interactivo o pasando la clave por `stdin` / `HISTCONTROL=ignorespace`):
 ```bash
-ssh oracle "rclone config create azure-backups azureblob account=<STORAGE_ACCOUNT> key=<STORAGE_KEY>"
+# Opción recomendada (sin exponer la clave en ~/.bash_history):
+ssh -t oracle "rclone config"
+# Elegir: n (New remote) -> nombre: azure-backups -> tipo: azureblob -> introducir account y key
+
+# Verificar acceso al contenedor:
 ssh oracle "rclone lsd azure-backups:"
 ```
 A partir de ese momento, el script de backups nocturnos de Fase 3 puede subir los snapshots cifrados de `~/apps/` directamente a `azure-backups:oracle-backups/` por céntimos al mes de tus $100 gratis.
