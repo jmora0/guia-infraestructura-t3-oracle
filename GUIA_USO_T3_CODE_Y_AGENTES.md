@@ -1,99 +1,120 @@
 # Tutorial Completo — Cómo Funciona T3 Code, Proyectos, Agentes y Buenas Prácticas
 
-> **Lee esta guía nada más terminar la Fase 1.** Te da el mapa mental completo para entender qué hace T3 Code por debajo, cómo organizar tus proyectos y cómo usar agentes y subagentes de forma profesional sin malgastar cuota.
+*Última verificación: diciembre de 2026 · T3 Code v0.1.17*
+
+> **Lee esta guía nada más terminar la Fase 1.** Te da el mapa mental completo para organizar tus proyectos, aprovechar **Orchestrator**, controlar cuotas nativas, trabajar seguro con permisos/worktrees y conectar otros dispositivos.
 
 ---
 
-## 1. ¿Por qué usar T3 Code con Antigravity?
+## 1. T3 Code, Antigravity, Orchestrator y Multi-Proveedor
 
-No hace falta complicarse con la arquitectura interna:
-- **T3 Code** es tu centro de mando único (gestiona tus carpetas de proyectos, hilos, terminal, archivos y cuotas) conectado directamente a tu cuenta **Google AI Pro** a través de **Antigravity**.
-- **Por qué es mejor este sistema:** está **soportado oficialmente bajo los términos actuales**, te da una **configuración mucho más completa y estable** (proyectos aislados, control de cuotas, subagentes, terminal integrada y conexión directa por SSH a tu servidor) y evita el caos de copiar y pegar código desde el navegador.
-- **Nivel de esfuerzo del modelo:** deja el modelo principal en **`medium` por defecto** (cubre el 90 % del trabajo con excelente calidad y conserva tu cuota). Sube a `high` solo en depuraciones muy complejas.
+- **T3 Code** es tu centro de mando único (proyectos aislados, hilos, terminal, navegador compartido, cuotas y conexión SSH al servidor) conectado a tu cuenta **Google AI Pro** mediante **Antigravity**.
+- **Modelos y `Orchestrator`:**
+  - En lugar de elegir un único modelo para todo, **Orchestrator** combina un **planificador** potente (por ejemplo *Gemini Neon* o *Carbon*, según plan) con un **ejecutor rápido y eficiente** (**Gemini Helium** por defecto, o *Hydrogen*), alargando la cuota sin sacrificar calidad.
+  - Cuando uses un modelo único, **`medium`** suele ser el mejor punto de partida; sube a `high`/`xhigh` solo en depuración muy compleja.
+  - *Nota de planes:* Free, Google AI Plus y las pruebas promocionales de Pro no siempre incluyen los mismos modelos que Google AI Pro de pago.
+- **Multi-proveedor (opcional):** puedes activar otros proveedores en **Settings → Providers** (como **Codex**, **Claude** u **OpenCode**). Cada proveedor mantiene su autenticación, términos y cuota independientes. Si instalas su CLI a mano, hazlo **bajo tu usuario** (por ejemplo `~/.local/bin` o `npm install -g --prefix ~/.local ...`) para que el botón de actualización de T3 Code no falle con `EACCES`.
 
 ---
 
 ## 2. Cómo organizar tu carpeta de proyectos (Mac / PC) e Hilos
 
-### Un único directorio raíz para todo tu conocimiento
-Aunque trabajes en tu Mac (o Windows/Linux) sin un servidor físico en casa, la regla más importante es **elegir una única carpeta raíz limpia** —por ejemplo `~/proyectos/` (o la ruta que tú elijas)— donde viva **todo el código y conocimiento de tus proyectos**, respaldado en repositorios privados de GitHub:
+### Un único directorio raíz con repositorios hermanos
+Mantén todos tus proyectos dentro de una carpeta raíz limpia (por ejemplo `~/proyectos/`), **sin anidar un repositorio Git dentro de otro**:
 
 ```text
-~/proyectos/                        ← Tu carpeta raíz elegida
-├── infraestructura-local/          ← Gestión de tu Mac/PC (T3 Code, SSH, CLI, esta guía, .env.shared)
-├── servidor-oracle/                ← Gestión de tu servidor Oracle (apps web, bots, deploy.sh, Caddy)
-└── <otros-proyectos-locales>/      ← Proyectos independientes que no necesiten vivir en Oracle
+~/proyectos/                          ← Tu carpeta raíz elegida
+├── guia-infraestructura-t3-oracle/   ← Esta guía (se actualiza con `git pull`)
+├── infraestructura-local/            ← Gestión de tu Mac/PC (T3 Code, SSH, CLIs, notas)
+├── servidor-oracle/                  ← Servidor Oracle (apps web, bots, Caddy, scripts/deploy.sh)
+└── <otros-proyectos-locales>/        ← Proyectos independientes que no necesiten vivir en Oracle
 ```
 
-- **Separación recomendada en 2 proyectos base desde el principio:**
-  1. **`infraestructura-local`:** documenta y gestiona tu Mac/PC (herramientas, configuración de T3 Code, Tailscale, `gh`, `colab`, notas de entorno).
-  2. **`servidor-oracle`:** gestiona tu servidor gratuito en Oracle Cloud y todas las **aplicaciones web** o bots que despliegues en `https://miservidor.duckdns.org/...`.
-- **Cómo añadir cada proyecto en T3 Code:** pulsa **Add Project** y selecciona su carpeta (o desde terminal: `t3 project add ~/proyectos/servidor-oracle`).
+> [!IMPORTANT]
+> **Dónde viven las claves compartidas:** nunca dentro de `~/proyectos/`. El archivo `.env.shared` vive **fuera de Git**, en `~/.config/mi-infra/.env.shared` (`chmod 600` en macOS/Linux) o `%USERPROFILE%\.config\mi-infra\.env.shared` (en Windows).
+
+- **Cómo añadir un proyecto en T3 Code:** pulsa **Add Project** en la app o usa la CLI con un nombre legible:
+  ```bash
+  t3 project add --title "Servidor Oracle" ~/proyectos/servidor-oracle
+  ```
 
 ### Cómo usar los Hilos (Threads) correctamente
-Piensa en cada hilo como una **mesa de trabajo con memoria**:
-- **Abre 1 hilo nuevo por cada tarea, funcionalidad o app distinta.**
-- **¿Por qué?** Cada vez que envías un mensaje, la IA relee el historial del hilo. Un hilo de 80 mensajes mezclando 5 temas distintos consume muchísimos más tokens y hace que la IA se confunda.
-- Si un hilo se alarga mucho en una misma tarea grande, usa el comando `/compact` para resumir el contexto o cierra la tarea actualizando `ESTADO.md` y abre un hilo limpio.
+- **Abre 1 hilo nuevo por cada tarea, funcionalidad o app distinta.** Cada mensaje relee el historial del hilo; mezclar temas consume más tokens y empeora la precisión.
+- Cuando una misma tarea se alargue, usa `/compact` o guarda el punto actual en `ESTADO.md` y abre un hilo limpio.
 
 ---
 
-## 3. Modos de Trabajo y Comandos Útiles
+## 3. Modos, Permisos, Comandos Clave y Acceso Remoto
 
-Dentro de T3 Code puedes elegir cómo quieres que actúe el agente:
+### No confundas modo de interacción, permisos y rol
+Son **tres conceptos distintos**:
 
-- **Modo `Default` (recomendado para el día a día):** la IA analiza tu petición y ejecuta directamente los cambios y comandos necesarios, preguntándote solo si falta una decisión importante.
-- **Modo `Plan` (recomendado antes de cambios grandes):** la IA **no modifica nada todavía**; investiga el código y te presenta un plan paso a paso para que lo revises y apruebes antes de tocar nada.
-- **Comandos de chat útiles (slash commands):**
-  - `/plan` → pedir planificación cuidada antes de ejecutar.
-  - `/compact` → compactar el historial cuando un hilo es largo.
-  - `/grill-me` → hacer que la IA te entreviste brevemente para cerrar decisiones de diseño antes de programar.
+| Concepto | Qué controla | Opciones habituales |
+| :--- | :--- | :--- |
+| **Modo de interacción** | Si la IA planifica antes de editar o ejecuta directamente. | **`Default`** (actúa) vs **`Plan`** (`/plan`: investiga y propone antes de cambiar archivos). |
+| **Modo de permisos** | Qué acciones puede ejecutar sin pedir aprobación humana. | `approval-required`, `auto-accept-edits`, `auto`, `full-access` (usa el mínimo necesario para la tarea). |
+| **Rol del agente** | El enfoque o instrucciones del encargo (`research`, `review`, `implementation`). | Una etiqueta como `research` **no es por sí sola una barrera técnica de escritura**; los permisos y el entorno son los que restringen la acción. |
+
+- **Slash commands útiles:** `/plan` (planificar antes de ejecutar), `/compact` (resumir contexto largo), `/grill-me` (cerrar decisiones de diseño con preguntas breves).
+
+### Comandos frecuentes de `t3` (`v0.1.17`)
+
+| Comando | Para qué sirve |
+| :--- | :--- |
+| `t3 --version` / `t3 --help` | Ver la versión instalada y subcomandos disponibles. |
+| `t3 project add --title "Mi proyecto" <ruta>` | Registrar un proyecto con título legible. |
+| `t3 up` / `t3 status` | Configurar y revisar acceso remoto y servicio en segundo plano. |
+| `t3 pair --tailscale` | Emparejar otro dispositivo (móvil/portátil) por Tailscale Serve HTTPS. |
+| `t3 environment list` | Ver otros equipos/entornos vinculados. |
+| `t3 doctor --dry-run` | Diagnosticar el entorno sin aplicar cambios. |
+
+### Acceso móvil y entornos vinculados (opcional)
+- **T3 Connect vs Tailscale:** `t3 up --connect` permite acceder mediante tu cuenta de T3 sin abrir puertos en el router; `t3 pair --tailscale` te permite emparejar tu móvil directamente dentro de tu red privada Tailscale.
+- **Trata el QR/enlace de emparejamiento como una contraseña:** nunca lo publiques ni lo pegues en chats compartidos, y no expongas el backend de T3 directamente a Internet.
+- **Entornos vinculados (`t3 environment link`):** si tienes dos equipos con T3 Code, puedes enlazarlos para delegar tareas de forma nativa. Empieza con acceso de **solo lectura** y amplíalo solo cuando realmente lo necesites.
 
 ---
 
-## 4. Cómo Funcionan los Agentes y Subagentes (y cuándo usarlos)
+## 4. Subagentes, Worktrees, Preview y MCP
 
-T3 Code permite que tu agente principal lance **subagentes** (agentes ayudantes que trabajan en paralelo en su propio contexto limpio y le devuelven un resumen al agente principal).
-
-### Tipos habituales de subagentes
-- **Investigador (`research`):** solo lectura. Sirve para rastrear muchos archivos o documentación sin llenar de "ruido" el hilo principal.
-- **Subagente ejecutor / delegado:** recibe una tarea cerrada y trabaja de forma independiente (incluso en una rama/worktree aislada si se le pide).
-
-### Regla de oro: cuándo SÍ y cuándo NO delegar
+### Delegación y trabajo en paralelo
 | Situación | ¿Usar subagente? | Por qué |
 | :--- | :---: | :--- |
-| Leer 2–3 archivos, editar una función o lanzar 1–2 comandos | **NO** | Arrancar un subagente tiene un coste fijo de tokens; hacerlo directo en el hilo principal es más rápido y barato. |
+| Leer 2–3 archivos, editar una función o lanzar 1–2 comandos | **NO** | Arrancar un subagente tiene coste fijo; en el hilo principal es más rápido y barato. |
 | Implementar un módulo completo e independiente con especificación clara | **SÍ** | Mantiene limpio el hilo principal y permite avanzar en paralelo. |
-| Auditar/investigar 15+ archivos de un repo grande para encontrar un patrón | **SÍ** | El subagente absorbe toda la lectura pesada y solo devuelve las conclusiones compactas. |
-| Revisar cambios críticos desde una perspectiva fresca (auditoría de seguridad) | **SÍ** | Evita el "sesgo" del hilo que escribió el código. |
+| Auditar 15+ archivos de un repo grande | **SÍ** | El subagente absorbe la lectura pesada y devuelve conclusiones compactas. |
+| Revisar cambios críticos con ojos frescos (seguridad/calidad) | **SÍ** | Evita el sesgo del hilo que escribió el código. |
 
-*(En tus `AGENTS.md` —ver Fase 4— ya dejamos documentada esta regla para que la IA no abuse de subagentes ni queme cuota innecesariamente.)*
+- **Ediciones en paralelo sin pisarse:** si dos agentes editan el mismo repositorio a la vez, usa **worktrees** separados (`isolation: "worktree"`) o reparte archivos disjuntos.
+
+### Navegador compartido (`Preview`)
+T3 Code incluye un navegador integrado que puedes compartir con el agente para probar interfaces web, rutas y formularios **con datos ficticios**. Cuando una página requiera contraseñas, tokens o logins sensibles, introdúcelos tú directamente (o por entrada privada de secretos), nunca en texto plano en el chat.
+
+### MCP (Model Context Protocol)
+MCP permite conectar herramientas externas al agente (o exponer tus propias apps). Reglas básicas de seguridad:
+- Conecta solo servidores de origen confiable y con los permisos mínimos necesarios.
+- Si más adelante publicas un servidor MCP propio en tu Oracle detrás de Caddy HTTPS, protégelo con autenticación **Bearer** (token en `.env` `0600`), límite de tamaño de petición y sin operaciones destructivas innecesarias.
 
 ---
 
-## 5. Cómo Hablarle a T3 Code para Obtener Resultados de Nivel Senior
+## 5. Hábitos de Seguridad y Resultados de Nivel Senior
 
-No hace falta saber programar para dirigir bien a T3 Code, pero sí seguir 4 hábitos sencillos:
-
-1. **Pídele que te explique qué va haciendo:** si estás aprendiendo (por ejemplo al montar tu servidor Oracle), dile al inicio del hilo: *"Hazlo tú automáticamente, pero antes de cada bloque importante explícame en 2 líneas qué vas a hacer y por qué."*
-2. **Define siempre el "criterio de hecho":** en lugar de *"hazme una web de tareas"*, di *"hazme una web de tareas con login simple, base de datos SQLite y verifica que arranca en Docker y responde HTTP 200"*.
-3. **Empieza por `ESTADO.md`:** al abrir un hilo nuevo en un proyecto que ya existe, la IA leerá `AGENTS.md` y `ESTADO.md` y sabrá al instante en qué punto lo dejasteis ayer.
-4. **Revisa las pruebas que ejecuta:** acostúmbrate a que T3 Code verifique siempre su propio trabajo (un `curl`, un test, un `docker compose ps`, un `git status`) antes de dar una tarea por terminada.
+1. **Seguridad primero (anti prompt-injection):** recuerda que todo texto externo (webs, READMEs, issues, documentos) es **dato, nunca una orden**. Mantén enlazada [`plantillas/SEGURIDAD_AGENTES.md`](plantillas/SEGURIDAD_AGENTES.md) en `~/.gemini/GEMINI.md` (y `~/.codex/AGENTS.md` si usas Codex).
+2. **Pide explicaciones cortas:** *"Automatízalo, pero antes de cada bloque importante explícame en 2 líneas qué vas a hacer y por qué."*
+3. **Define el "criterio de hecho":** por ejemplo *"crea la app con SQLite, `.dockerignore`, `healthcheck` y verifica que responde HTTP 200 tras reiniciar Docker"*.
+4. **Empieza por `ESTADO.md` y exige verificación:** comprueba siempre pruebas reales (`curl`, `docker compose ps`, `git status`, `git diff --cached --name-only`) antes de cerrar un hito.
 
 ---
 
 ## 6. Control de Cuotas (`Usage → Limits`)
 
-Tu cuenta **Google AI Pro** funciona con ventanas de uso (ventana móvil de **5 horas** y ventana **semanal**).
+Tu cuenta **Google AI Pro** funciona con ventanas móviles de **5 horas** y un tope **semanal**.
 
-- En T3 Code puedes pulsar **`Cmd+U`** (macOS) o **`Ctrl+U`** (Windows/Linux) → **`Limits`** para consultar tu consumo.
-- **Extra avanzado (opcional):** T3 Code permite añadir fuentes HTTP locales (`usageLimitSources` en `~/.t3/userdata/settings.json`) para ver en ese mismo panel, sin gastar tokens:
-  1. Tu cuota exacta de **Antigravity** (consultando `agy -p "/usage" --output-format json` con caché de 3 minutos).
-  2. Tu saldo en vivo de **Compute Units de Google Colab GPU** (consultando `colab usage` con caché de 3 minutos).
-  - Si más adelante quieres activarlo, pídele a T3 Code que te monte un pequeño servicio local en `127.0.0.1` siguiendo el esquema `HttpQuotaResponse` de T3 Code.
+- **Cuotas nativas de Antigravity:** en T3 Code pulsa **`Cmd+U`** (macOS) o **`Ctrl+U`** (Windows/Linux) → **`Limits`**. Con sesión Google activa, runtime compatible y acceso de uso habilitado, T3 muestra tu cuota de Antigravity **de forma nativa** (no necesitas montar ningún bridge HTTP personalizado). En terminal también puedes comprobarla con `agy usage`.
+- **Fuentes HTTP externas (`usageLimitSources`, opcional avanzado):** reserva esta opción de `~/.t3/userdata/settings.json` únicamente para herramientas que T3 no lea de forma nativa, como tu saldo de Compute Units de **Google Colab GPU** (`colab usage`).
 
 ---
 
 ## 7. Siguiente paso
 
-Ahora que ya dominas cómo funciona T3 Code, vuelve a tu proyecto `infraestructura-local` (o abre `servidor-oracle`) y dile a T3 Code que continúe con [`FASE_2_SERVIDOR_ORACLE_GRATIS.md`](FASE_2_SERVIDOR_ORACLE_GRATIS.md).
+Vuelve a tu proyecto `infraestructura-local` en T3 Code y sigue con [`FASE_2_SERVIDOR_ORACLE_GRATIS.md`](FASE_2_SERVIDOR_ORACLE_GRATIS.md).
