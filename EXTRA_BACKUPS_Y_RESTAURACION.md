@@ -11,6 +11,7 @@
 ```text
 Lee `../guia-infraestructura-t3-oracle/EXTRA_BACKUPS_Y_RESTAURACION.md` y ayúdame a configurar backups cifrados automáticos en mi servidor Oracle usando `plantillas/backup.sh` y `plantillas/restore.sh`.
 - No me pidas contraseñas ni tokens en claro por el chat: indícame qué comandos ejecutar en privado (por ejemplo `ssh -t oracle "rclone config"` o `nano ~/.config/oracle-backup.env`).
+- Si no uso Google Drive, algún menú de `rclone`/nube ha cambiado o quiero otro destino compatible, adáptate con una alternativa equivalente y cifrada explicándome el ajuste (sin exponer secretos y consultándome antes si puede implicar coste).
 - Antes de darlo por terminado, ejecuta una copia real y verifica una restauración aislada en `/tmp/prueba-restore` comprobando SHA-256 y `PRAGMA integrity_check` en SQLite.
 ```
 

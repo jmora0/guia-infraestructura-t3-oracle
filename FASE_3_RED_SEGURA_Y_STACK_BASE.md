@@ -16,6 +16,7 @@ Lee `../guia-infraestructura-t3-oracle/FASE_3_RED_SEGURA_Y_STACK_BASE.md` y ejec
 - Antes de cada capa (Tailscale/SSH, Firewall/Swap, Docker, DuckDNS/Caddy, deploy.sh), explícame en 2-3 líneas qué hace y por qué la instalamos.
 - Pídeme intervención solo para aprobar el login de Tailscale o introducir mi token de DuckDNS mediante un canal privado (entrada privada de secretos de T3 o edición directa por SSH; nunca te lo pasaré en claro por el chat).
 - Pide mi confirmación antes de modificar reglas SSH/firewall críticas o cerrar el puerto 22 público.
+- Si uso otro proveedor DNS/dominio, otra distro Linux o alguna herramienta/comando cambió de versión, adapta la receta a una alternativa equivalente y segura explicándome el motivo (sin exponer secretos ni eludir controles).
 - Al terminar, verifica cada componente y actualiza `ESTADO.md`.
 ```
 

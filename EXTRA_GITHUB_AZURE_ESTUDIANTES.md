@@ -45,7 +45,8 @@ Lee `../guia-infraestructura-t3-oracle/EXTRA_GITHUB_AZURE_ESTUDIANTES.md` (Parte
 2. Usa únicamente vías de acceso autorizadas por la política de mi institución (`az login`, `az login --use-device-code`, Azure Cloud Shell `>_` o Portal web). No intentes eludir bloqueos institucionales ni recojas claves desde un navegador compartido.
 3. Antes de crear recursos, verifica la suscripción activa, la política regional efectiva, la cuota F0 disponible y los recursos ya existentes.
 4. Crea solo los recursos elegidos, pruébalos con una llamada HTTP real y ayúdame a guardar las claves por canal privado fuera de Git.
-5. Registra en `AGENTS.md` y `ESTADO.md` únicamente lo activado y verificado, con su región y fecha de renovación.
+5. Si algún menú, comando, cuota o servicio cambió, o no dispongo de alguno de ellos, adáptate con una alternativa equivalente y autorizada (sin secretos en claro y consultándome antes si puede implicar coste).
+6. Registra en `AGENTS.md` y `ESTADO.md` únicamente lo activado y verificado, con su región y fecha de renovación.
 ```
 
 ### 2.1 Activar Microsoft Azure for Students ($100 USD / 12 meses)

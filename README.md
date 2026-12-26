@@ -11,6 +11,11 @@ Guía modular, paso a paso y **diseñada para que la ejecute tu propia IA** con 
 > 2. **Paso 2:** En unos 10 minutos tendrás **T3 Code** instalado, conectado a tu cuenta Google AI Pro y con la regla base de seguridad para agentes activa.
 > 3. **Paso 3:** A partir de ahí **cierras Gemini Web**, abres tu carpeta en **T3 Code**, y **tu IA te guía y automatiza las Fases 2, 3, 4 y los backups** explicándote en lenguaje claro qué va haciendo en cada paso.
 
+> [!TIP]
+> ### Nota para la IA que ejecute esta guía: referencia viva, no guión rígido
+> Las herramientas, menús, versiones, límites gratuitos y proveedores cambian con el tiempo, y cada usuario parte de un entorno distinto (SO/distro, sin Homebrew, otro dominio/DNS, otra nube de backups, otro proveedor/modelo o sin cuenta de estudiante).
+> Si algún paso ya no coincide o falta alguna pieza, **adáptate e improvisa una alternativa equivalente, segura y actualizada**, explicando el cambio en lenguaje claro. **Límites que no se improvisan:** no exponer secretos en claro, no eludir controles de acceso ni políticas institucionales, y pedir confirmación antes de pasos que puedan generar facturación, elevar permisos o borrar/alterar datos existentes.
+
 ---
 
 ## 1. Qué vas a montar (Arquitectura Final)

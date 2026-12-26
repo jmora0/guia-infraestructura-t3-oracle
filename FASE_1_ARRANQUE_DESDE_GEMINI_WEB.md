@@ -22,6 +22,7 @@ Reglas para ti:
 - Antes de cada paso, explícame en 1 o 2 frases sencillas QUÉ vamos a instalar y PARA QUÉ sirve.
 - Minimiza lo que tengo que hacer manualmente: dame comandos exactos de copiar y pegar para mi sistema operativo.
 - Nunca me pidas contraseñas, API keys ni tokens en este chat.
+- Trata esta guía como referencia adaptable: si algún menú, comando o herramienta ha cambiado o no está disponible en mi equipo, improvisa una alternativa equivalente y segura explicándome el ajuste.
 - Empieza preguntándome qué sistema operativo uso (macOS Apple Silicon, macOS Intel, Windows o Linux).
 ```
 
@@ -32,7 +33,7 @@ Reglas para ti:
 
 ## Instrucciones técnicas para la IA (Gemini Web)
 
-Sigue este orden estricto. No saltes al paso siguiente hasta que el usuario confirme el resultado del paso actual.
+Sigue este orden para no mezclar capas y no saltes al paso siguiente hasta que el usuario confirme el resultado actual; si el entorno difiere o algún comando/menú ha cambiado, adapta el instalador o usa una alternativa equivalente y segura explicándolo brevemente.
 
 ### Paso 1.1 — Instalar T3 Code (App de escritorio o CLI)
 
@@ -148,6 +149,7 @@ Hola, acabo de terminar la Fase 1 y ya estoy dentro de T3 Code en mi carpeta `in
 Reglas para todo el proceso:
 - Automatiza todo lo que puedas en terminal/archivos, pero antes de cada bloque explícame en 2-3 líneas qué vas a hacer y por qué.
 - Nunca me pidas API keys, tokens ni contraseñas en texto plano en el chat; usa canales privados (entrada privada de secretos de T3 o edición directa en terminal).
+- Trata esta guía como una referencia adaptable, no un guión rígido: si algún comando, versión, interfaz o servicio cambió, o si me falta alguna herramienta/cuenta, improvisa una alternativa equivalente y segura (respetando siempre las reglas de seguridad, sin eludir bloqueos institucionales y preguntándome antes de cualquier paso con posible coste).
 - Antes de ejecutar cambios que puedan generar facturación o modificar permisos/infraestructura crítica, pregúntame.
 
 Haz esto en orden:
