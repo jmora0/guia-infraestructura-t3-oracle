@@ -1,216 +1,189 @@
-# Fase 4 — Crédito API Pro ($10/mes), GPUs de Google Colab (200 CU/mes), GitHub y Modelo Low-Token
+# Fase 4 — Crédito API Pro ($10/mes), GPUs de Google Colab, GitHub y Modelo Low-Token
+
+*Última verificación: diciembre de 2026 · T3 Code v0.1.17*
 
 > **Ejecutada desde T3 Code.**
-> **Objetivo de esta capa:** exprimir al 100 % los recursos incluidos en tu suscripción **Google AI Pro** (crédito mensual de **Gemini API** + **GPUs de Google Colab** desde terminal), automatizar **GitHub por hitos** y adoptar el **modelo de proyectos low-token**.
+> **Objetivo de esta capa:** aprovechar los beneficios de tu suscripción **Google AI Pro** (crédito mensual de **Gemini API** + **GPUs de Google Colab** desde terminal), configurar **GitHub por hitos** de forma segura y usar las plantillas únicas de [`plantillas/`](plantillas/) para trabajar con bajo consumo de tokens.
 
 ---
 
 ## 0. Qué motor usar para cada trabajo (Mapa de decisión)
 
-Con esta infraestructura tienes **4 motores complementarios** (y un **5º motor opcional** si eres estudiante) y saber cuándo usar cada uno es lo que más cuota y tiempo ahorra:
-
-| Recurso | Coste | Para qué usarlo | Para qué NO usarlo |
+| Recurso | Coste / Elegibilidad | Para qué usarlo | Para qué NO usarlo |
 | :--- | :--- | :--- | :--- |
-| **T3 Code + Antigravity (Chat)** | Incluido en Google AI Pro | Programar, diseñar, depurar, administrar Oracle, orquestar scripts y subagentes. | Procesar 200 fotos/documentos uno a uno dentro del chat (quema cuota). |
-| **Gemini API ($10/mes gratis)** | Incluido en Google AI Pro | Bots 24/7 en Oracle (Telegram/WhatsApp), scripts de cribado masivo, resúmenes por lotes. | Chat interactivo de programación (para eso ya tienes T3 Code). |
-| **Oracle Cloud Always Free** | 0 €/mes (4 OCPU ARM, 24 GB RAM) | Webapps 24/7, bots, bases de datos, Caddy HTTPS, automatizaciones ligeras. | Render pesado de IA/vídeo o modelos que requieren GPU dedicada. |
-| **Google Colab GPU (~200 CU/mes)** | Incluido en Google AI Pro | Tareas pesadas puntuales con GPU (**T4, L4, A100**): transcripción Whisper, separación de audio (Demucs), fine-tuning, visión/ML pesado. | Servicios 24/7 (las sesiones consumen Compute Units por hora y se apagan al terminar). |
-| **GitHub Student + Azure for Students** *(opcional)* | 0 €/año ($100 crédito/año sin tarjeta) | Voz TTS/STT (Azure Speech), OCR de PDFs/facturas (Document Intelligence), traducción, backups de Oracle en Azure Blob Storage, cómputo puntual `x86_64`, GitHub Models y dominio gratis 1 año. | Servicios 24/7 pesados (para 24/7 usa Oracle Always Free y no gastes el crédito de Azure). |
+| **T3 Code + Antigravity (Chat)** | Incluido en Google AI Pro | Programar, diseñar, depurar, administrar Oracle, orquestar scripts y subagentes. | Procesar cientos de archivos uno a uno dentro del chat (quema cuota). |
+| **Gemini API ($10/mes)** | Incluido para titulares AI Pro elegibles *(requiere billing / saldo Prepay positivo)* | Bots 24/7 en Oracle, scripts de cribado masivo, resúmenes por lotes. | Chat interactivo de programación (para eso ya tienes T3 Code). |
+| **Oracle Cloud Always Free** | Objetivo 0 €/mes *(2 OCPU / 12 GB Free; hasta 4 / 24 GB en PAYG)* | Webapps 24/7, bots, bases de datos, Caddy HTTPS, automatizaciones ligeras. | Render pesado de IA/vídeo o modelos que requieren GPU dedicada. |
+| **Google Colab GPU (~200 CU/mes)** | Sujeto a elegibilidad de cuenta y región | Tareas pesadas puntuales con GPU (**T4, L4, A100** según disponibilidad): Whisper, audio, ML pesado. | Servicios 24/7 (consume Compute Units por hora y se libera al terminar). |
+| **GitHub Student + Azure for Students** *(opcional)* | $100 crédito/año sin tarjeta *(elegibilidad propia)* | Voz TTS/STT, OCR de PDFs, traducción, backups cifrados en Blob Hot, cómputo puntual `x86_64`, GitHub Pro/Copilot y dominio gratis 1 año. | Servicios 24/7 pesados (usa Oracle para no drenar el crédito de Azure). |
 
 ---
 
-## 1. Crédito Mensual Gratuito de API ($10 USD/mes) para Cuentas Google AI Pro
+## 1. Crédito Mensual de Gemini API ($10 USD/mes) en Google AI Pro
 
-Una suscripción activa de **Google AI Pro** incluye **$10 USD/mes** en créditos promocionales de Google Cloud / Google Developer Program aplicables directamente al uso de la **Gemini API** (cada abono mensual caduca a los 12 meses).
+Una suscripción activa de **Google AI Pro** incluye **$10 USD/mes** en créditos promocionales aplicables a la **Gemini API** (cada abono mensual caduca a los 12 meses).
 
-### Requisitos importantes
-- Debes usar la **cuenta `@gmail.com` titular** de la suscripción Google AI Pro (los miembros invitados de un grupo familiar no reciben este crédito).
-- Los créditos se consumen **antes** que cualquier saldo propio, pero requieren tener una cuenta de **Google Cloud Billing** vinculada al proyecto de AI Studio.
+### Requisitos y avisos de facturación importantes
+- Debes usar la **cuenta `@gmail.com` titular** de Google AI Pro (los miembros invitados de un grupo familiar y las pruebas gratuitas no reciben este crédito).
+- Hay que **activar el perfil de Google Developer Program** asociado a tu cuenta titular y vincular una cuenta de **Google Cloud Billing** al proyecto en AI Studio.
+- **Cuentas prepago (*Cloud Prepay*):** aunque tengas créditos promocionales activos, si la cuenta es Prepay necesita un **saldo prepago positivo**; de lo contrario, una clave válida puede devolver **`HTTP 402`** hasta añadir el depósito mínimo.
+- **Crédito de bienvenida general de GCP:** los créditos generales de bienvenida de Google Cloud (en altas posteriores al 2 de marzo de 2026) **no cubren el consumo de la Gemini API**.
+- **Topes y alertas recomendadas:**
+  1. Configura un **límite mensual de gasto** en AI Studio.
+  2. Configura una **alerta de presupuesto en Google Cloud** (`Billing → Budgets & alerts`) al 80–90 % de $10 (ten en cuenta que los informes de facturación tienen cierto retraso).
+  3. Mantén desactivada la **recarga automática** si no deseas cargos inesperados.
 
-### Pasos para activarlo (Humano en navegador, ~3 minutos)
-1. Entra en **Google AI Studio** (`https://aistudio.google.com`) con tu cuenta Google AI Pro.
-2. En el menú lateral izquierdo, busca la tarjeta o aviso **"Claim your monthly API credits"** / **"Claim free API credits"** y sigue el asistente para reclamar el crédito mensual.
-3. Vincula tu cuenta de **Google Cloud Billing** al proyecto desde AI Studio:
-   - *Nota:* si Google crea una cuenta de facturación prepago (*Cloud Prepay*), puede pedir un pequeño depósito inicial (p. ej. ~$5) para activar el billing; mientras tengas créditos promocionales activos, Google descontará primero de los créditos gratis.
-4. **Salvaguarda de coste (muy recomendada):** en Google Cloud Console (`Billing → Budgets & alerts`), crea una alerta de presupuesto en **$9–$10 USD/mes** para recibir aviso por correo antes de tocar saldo real.
-5. Genera tu clave `GEMINI_API_KEY` en AI Studio (**Get API key**).
+### Pasos para activarlo (Humano en navegador, ~3–5 min)
+1. Activa tu perfil en **Google Developer Program** con tu cuenta Google AI Pro titular y reclama el beneficio de créditos API si aparece disponible.
+2. Entra en **Google AI Studio** (`https://aistudio.google.com`), vincula el proyecto/billing y reclama los créditos mensuales si aparece el aviso.
+3. Configura el límite mensual y la alerta de presupuesto, y genera tu clave `GEMINI_API_KEY` (**Get API key**).
 
-### Dónde guardar la API Key de forma segura (T3 Code lo configura)
-Nunca guardes claves dentro de carpetas sincronizadas con Git. Crea un archivo central privado en tu PC:
+### Dónde guardar la clave de forma segura
+Nunca la pegues en el chat ni la guardes en carpetas de Git. Guárdala fuera del repositorio:
 - **Linux / macOS:** `~/.config/mi-infra/.env.shared` (`chmod 600`)
 - **Windows:** `%USERPROFILE%\.config\mi-infra\.env.shared`
 
 ```dotenv
-GEMINI_API_KEY=AIza...tu_clave_aqui
+GEMINI_API_KEY=TU_CLAVE_GEMINI_AQUI
 ```
-- En tus proyectos locales, los scripts Python leen primero el `.env` local (ignorado por Git) y, si no existe, cargan `~/.config/mi-infra/.env.shared`.
-- En tu servidor Oracle, cada app/bot que use Gemini guarda su clave en `/home/<usuario>/apps/<app>/.env` (`chmod 600`).
+*(Nota: Google AI Studio emite un nuevo formato de claves desde mayo de 2026; no presupongas un prefijo fijo.)*
 
-### Para qué usar la API gratis vs. el chat de T3 Code
-- **Chat de T3 Code (Antigravity):** arquitectura, programar, depurar, administrar servidores y decisiones complejas.
-- **Gemini API (crédito de $10/mes):** bots 24/7 en Oracle (Telegram/WhatsApp), procesamiento por lotes, cribado masivo de imágenes/documentos/CSVs mediante scripts Python. **Descargar trabajo repetitivo a un script con Gemini API ahorra miles de tokens del chat de T3 Code.**
+En Oracle, cada app o bot guarda únicamente la clave que necesita en `/home/<usuario>/apps/<app>/.env` (`chmod 600`).
+
+### Verificación mínima de la clave (sin imprimirla)
+Ejecuta una petición ligera de listado de modelos para diagnosticar el estado real (en Windows PowerShell 5.1 usa `curl.exe`):
+
+```bash
+# Carga la clave sin mostrarla en pantalla ni en el historial
+set -a && source ~/.config/mi-infra/.env.shared && set +a
+CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
+  -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+  "https://generativelanguage.googleapis.com/v1beta/models")"
+echo "HTTP ${CODE}"
+```
+
+| Código | Qué significa | Qué hacer |
+| :---: | :--- | :--- |
+| **`200`** | Clave operativa. | Lista para usar en scripts y bots. |
+| **`401` / `403`** | Clave inválida, mal copiada o sin permisos. | Revisa el valor en `.env.shared` o las restricciones en AI Studio. |
+| **`402`** | Billing/Prepay sin saldo positivo o bloqueado. | Revisa el depósito mínimo en Cloud Prepay / estado del billing. |
+| **`429`** | Cuota o límite de tasa alcanzado. | Espera, reduce concurrencia o revisa límites del proyecto. |
+| **`503`** | Servicio temporalmente no disponible. | Reintenta más tarde con espera progresiva. |
 
 ---
 
-## 1.5 GPUs Gratuitas de Google Colab (~200 Compute Units/mes incluidas en Pro)
+## 1.5 GPUs de Google Colab (`google-colab-cli`, ~200 CU/mes*)
 
-Tu suscripción **Google AI Pro** incluye también una bolsa mensual de **Compute Units (CU) en Google Colab** (habitualmente ~200 CU/mes, acumulables durante 90 días) que da acceso a GPUs en la nube (**T4, L4, A100** según disponibilidad), sin pagar Colab Pro aparte.
+*\*Sujeto a elegibilidad de la cuenta titular, edad, país y condiciones del plan; las GPUs concretas dependen de la disponibilidad en cada momento.*
 
-Lo más potente es que **no hace falta abrir el navegador ni usar notebooks a mano**: Google ofrece el CLI oficial **`google-colab-cli`** para que **T3 Code lance trabajos pesados en GPU directamente desde la terminal**, descargue los resultados y apague la GPU al terminar.
+### Requisitos de compatibilidad
+- **Python ≥ 3.12**
+- **macOS y Linux** con soporte oficial.
+- **Windows:** ejecuta `google-colab-cli` dentro de **WSL2** (Ubuntu), no en PowerShell/CMD nativo.
 
-### Instalación y autenticación (T3 Code lo ejecuta)
+### Instalación y autenticación
+Opción A (recomendada con **`uv`**):
 ```bash
-# Opción recomendada (con uv) o dentro de un .venv de Python
+# Instalar uv si no lo tienes:
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# Instalar google-colab-cli:
 uv tool install google-colab-cli
-# Alternativa con pip:
-# python3 -m venv ~/.venvs/colab && ~/.venvs/colab/bin/pip install google-colab-cli
 ```
-Autenticar con tu cuenta titular de **Google AI Pro**:
+
+Opción B (con **`venv`** estándar de Python 3.12+, añadiendo su `bin/` al `PATH`):
 ```bash
-colab login
+python3 -m venv ~/.venvs/colab
+~/.venvs/colab/bin/pip install google-colab-cli
+export PATH="$HOME/.venvs/colab/bin:$PATH"
 ```
-Comprobar saldo disponible de Compute Units y sesiones activas:
+
+**Autenticación y consulta de saldo:** el flujo OAuth2 se dispara automáticamente al ejecutar un comando autenticado como `colab usage`:
 ```bash
 colab usage
 colab sessions
 ```
+*(Consejo: ejecuta `colab skill` para leer las instrucciones integradas del CLI pensadas para agentes de IA.)*
 
-### Cómo lo usa T3 Code en tus proyectos
-- **Lanzar un script en GPU bajo demanda:**
-  ```bash
-  colab run --gpu T4 mi_script_pesado.py
-  ```
-- **Regla de ahorro de Compute Units:** pide siempre a T3 Code que **cierre/libere la sesión de Colab en cuanto termine de descargar el resultado** para que la GPU no siga consumiendo unidades en vacío.
-- **Integración opcional con T3 Code (`Usage → Limits`):** puedes exponer `colab usage` mediante un micro-puente HTTP local en `127.0.0.1:3790/usage` (con caché de 3 min) para ver tus Compute Units restantes directamente dentro de T3 Code junto a tu cuota de Antigravity.
-
----
-
-## 1.6 GitHub Student Developer Pack + Microsoft Azure for Students (Opcional)
-
-Si eres estudiante (correo universitario/educativo o justificante de matrícula), puedes añadir un **5º motor gratuito** a tu infraestructura: **GitHub Pro / Student Pack** + **$100 USD/año en Microsoft Azure for Students sin tarjeta**.
-
-- **Flujo en dos pasos (por el tiempo de verificación):**
-  1. **Solicitar cuanto antes (tarda 2–7 días en aprobarse):** sigue la **Parte 1** de [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md) y deja apuntada la fecha en `ESTADO.md`.
-  2. **Cuando llegue la aprobación:** sigue las **Partes 2 y 3** de [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md) para activar Azure, instalar `az` CLI y registrar sus capacidades en el `AGENTS.md` de **T3 Code** y del **servidor Oracle** (para voz TTS/STT, OCR de PDFs, traducción, backups en Azure Blob Storage y cómputo puntual `x86_64`).
+### Dos flujos de trabajo (ahorrar Compute Units)
+1. **Trabajo efímero sin ficheros de salida (`colab run`):** levanta la GPU, ejecuta el script y **apaga la VM automáticamente** al terminar (salvo `--keep`):
+   ```bash
+   colab run --gpu T4 mi_script_pesado.py
+   ```
+2. **Trabajo con artefactos de salida (`new → exec → download → stop`):** cuando necesitas descargar modelos, audio o datos antes de liberar la máquina:
+   ```bash
+   colab new -s job1 --gpu T4
+   colab upload -s job1 entrada.wav /content/entrada.wav
+   colab exec -s job1 -f procesar.py
+   colab download -s job1 /content/salida.wav ./salida.wav
+   colab stop -s job1
+   ```
+   *(Confirma con `colab sessions` que no queda ninguna sesión abierta consumiendo unidades.)*
 
 ---
 
-## 2. GitHub y Política de "Git Automático por Hitos"
+## 1.6 GitHub Student Developer Pack + Azure for Students (Opcional)
 
-### 2.1 Configuración inicial (T3 Code lo verifica/ejecuta)
+Si eres estudiante y cumples los requisitos de elegibilidad de cada programa:
+1. **Día 0 (tarda 2–7 días):** solicita el Student Pack con la **Parte 1** de [`EXTRA_GITHUB_AZURE_ESTUDIANTES.md`](EXTRA_GITHUB_AZURE_ESTUDIANTES.md).
+2. **Tras aprobación:** sigue las **Partes 2 y 3** para activar Azure for Students (si eres elegible) y registrarlo en `AGENTS.md` y Oracle.
+
+---
+
+## 2. GitHub y Política Segura de "Git por Hitos"
+
+### 2.1 Verificación inicial (sin sobrescribir configuración existente)
+Comprueba primero si ya tienes sesión y configuración Git (evitando `||`, que falla en Windows PowerShell 5.1):
+
 ```bash
-gh auth status || gh auth login
-gh auth setup-git
-git config --global user.name "Tu Nombre"
-git config --global user.email "tu_correo@ejemplo.com"
+gh auth status
+git config --global --get user.name
+git config --global --get user.email
 ```
-Para cada proyecto nuevo, T3 Code puede crear el repositorio privado en GitHub en un comando:
+Si falta autenticación, ejecuta `gh auth login` y después `gh auth setup-git`. Configura `user.name` y `user.email` **solo si estaban vacíos**.
+
+Para publicar un proyecto nuevo en un repositorio privado de GitHub, asegúrate de tener **al menos un commit local** y sustituye `mi-proyecto` por el nombre real:
 ```bash
-gh repo create <nombre-proyecto> --private --source=. --remote=origin --push
+git add -A && git commit -m "chore: estructura inicial"
+gh repo create mi-proyecto --private --source=. --remote=origin --push
 ```
 
-### 2.2 Regla de Git Automático Inteligente
-Incluir siempre esta regla en el `AGENTS.md` de cada proyecto:
-- **NO hacer commits** por pruebas fallidas ni micro-cambios intermedios.
-- **Al cerrar un hito relevante y verificado:**
-  1. Actualizar `ESTADO.md` (y `README.md` si cambió la arquitectura).
-  2. Comprobar con `git status` que **no hay secretos** (`.env`, `*.key`, `credentials*.json`), ni carpetas de datos (`data/`, `busquedas/`), ni entornos virtuales (`.venv/`, `node_modules/`), ni binarios pesados.
-  3. Ejecutar `git add`, `git commit` (mensaje claro) y `git push` automáticamente.
+### 2.2 Política de Git por hitos verificados
+- **No hagas commits** por pruebas fallidas ni cambios intermedios sin verificar.
+- **Antes de cada commit:**
+  1. Actualiza `ESTADO.md`.
+  2. Revisa `git status` **y** `git diff --cached --name-only` (y comprueba que el diff preparado **no** contiene `.env*`, claves, tokens, `rclone.conf` ni datos personales).
+  3. Ejecuta `git commit` con mensaje claro.
+- **Antes de cada `git push`:** confirma que el remoto `origin` es el destino ya autorizado por el usuario para ese proyecto.
 
 ---
 
-## 3. Modelo de Proyectos Optimizado para Mínimo Consumo de Tokens
+## 3. Modelo de Proyectos Low-Token y Fuente Única de Plantillas
 
-Este es el patrón que permite trabajar con decenas de proyectos sin desperdiciar cuota ni contexto:
+### Principios para gastar muchos menos tokens
+1. **Tres archivos troncales:** `AGENTS.md` corto (< 2.5 KB), `ESTADO.md` vivo (< 100 líneas, separando recursos **disponibles**, **activados** y **verificados**) y `README.md` de consulta puntual. Si la documentación técnica crece, muévela a `docs/ARQUITECTURA.md`.
+2. **Separar motor vs datos:** el código va en Git; `data/`, `outputs/`, `renders/` y `busquedas/` van en `.gitignore`. No pidas ni permitas inspeccionar carpetas de ejecuciones pasadas salvo necesidad.
+3. **Modo Uso vs Modo Diseño:** al usar una herramienta para una tarea concreta, no modifiques `scripts/` ni `ESTADO.md`.
+4. **Hábitos en T3 Code:** 1 hilo por tarea, `Orchestrator` (o `medium`) por defecto, `rg`/`grep` antes de `read_file`, salidas de terminal acotadas y subagentes solo para bloques grandes independientes.
 
-### Principio 1 — Tres archivos troncales ligeros
-Cada proyecto tiene siempre en su raíz:
-1. **`AGENTS.md` (< 2.5 KB / ~40–60 líneas):** instrucciones operativas estrictas para la IA (entorno, cómo desplegar, qué NO tocar, reglas de tokens y Git). **Es lo que la IA lee siempre automáticamente; si engorda, gasta tokens en cada mensaje.**
-2. **`ESTADO.md` (< 100 líneas):** fotografía viva y ultracompacta de *qué funciona ahora* y *qué queda pendiente*. Evita que la IA tenga que leer todo el repositorio al abrir un hilo nuevo.
-3. **`README.md`:** documentación de referencia (la IA solo la lee si la necesita).
+### Plantillas oficiales (fuente única en [`plantillas/`](plantillas/))
 
-> **Regla de oro:** si la documentación detallada crece (esquemas largos, arquitectura de muchas apps), sácala a `docs/ARQUITECTURA.md` y pon en `AGENTS.md`: *"Lee `docs/ARQUITECTURA.md` solo cuando la tarea toque infraestructura."*
+No duplicamos el contenido en esta página para evitar versiones desactualizadas. Copia directamente desde `../guia-infraestructura-t3-oracle/plantillas/`:
 
-### Principio 2 — Separar "Capa Motor" vs. "Capa Datos/Ejecuciones"
-- **Capa 1 — Motor (en Git):** `scripts/`, `AGENTS.md`, `ESTADO.md`, `README.md`, `requirements.txt`.
-- **Capa 2 — Datos / ejecuciones puntuales (en `.gitignore`):** `data/`, `busquedas/`, `outputs/`, `renders/`.
-- **Regla de aislamiento en `AGENTS.md`:** *prohibido listar o precargar carpetas de ejecuciones pasadas salvo petición explícita del usuario.*
-
-### Principio 3 — Modo Uso vs. Modo Diseño
-- **Modo Uso** (usar la herramienta para un caso concreto): trabajar solo en la carpeta de datos/salida, **sin modificar scripts ni `ESTADO.md`**.
-- **Modo Diseño** (mejorar el sistema): modificar el motor, probarlo, actualizar `ESTADO.md` y hacer commit+push.
-
-### Principio 4 — Hábitos de Ahorro de Tokens en T3 Code
-- **1 hilo nuevo por tarea o app** (no arrastrar hilos de 100 mensajes cambiando de tema).
-- **Usar modelo equilibrado por defecto** (ej. `medium` en lugar de `high` para el día a día; subir esfuerzo solo en depuración muy compleja).
-- **`grep` / `rg` antes de `read_file`:** en archivos largos (`app.py`, `index.html`), localizar la función exacta antes de leer, en vez de cargar el archivo entero.
-- **Salidas compactas de terminal:** nunca volcar CSVs, JSONs o logs de miles de líneas a `stdout`; filtrar siempre con `head`, `tail` o scripts Python cortos.
-- **No abrir subagentes para micro-tareas:** reservar subagentes solo para bloques grandes e independientes; para leer 2 archivos o editar una función, hacerlo en el hilo principal gasta menos tokens.
+| Plantilla | Destino habitual | Para qué sirve |
+| :--- | :--- | :--- |
+| [`AGENTS.template.md`](plantillas/AGENTS.template.md) | `AGENTS.md` | Instrucciones compactas para la IA (recursos en estado editable, seguridad y Git). |
+| [`ESTADO.template.md`](plantillas/ESTADO.template.md) | `ESTADO.md` | Fotografía viva del proyecto separando hecho vs pendiente. |
+| [`SEGURIDAD_AGENTES.md`](plantillas/SEGURIDAD_AGENTES.md) | `~/.gemini/GEMINI.md` / `~/.codex/AGENTS.md` | Regla global anti prompt-injection y protección de secretos. |
+| [`gitignore.template`](plantillas/gitignore.template) | `.gitignore` | Bloquea `.env*`, claves, `rclone.conf`, SQLite WAL, `renders/`, `data/`, etc. |
+| [`dockerignore.template`](plantillas/dockerignore.template) | `<app>/.dockerignore` | Impide que secretos o datos entren en la imagen Docker. |
+| [`deploy.sh`](plantillas/deploy.sh) | `servidor-oracle/scripts/deploy.sh` | Despliegue validado con bloqueo, `--wait` y `--rollback`. |
+| [`backup.sh`](plantillas/backup.sh) | `oracle:~/scripts/backup.sh` | Backups consistentes SQLite/PostgreSQL con verificación SHA-256. |
+| [`restore.sh`](plantillas/restore.sh) | `oracle:~/scripts/restore.sh` | Restauración aislada con comprobación de integridad. |
 
 ---
 
-## 4. Plantillas Listas para Copiar en Cualquier Proyecto Nuevo
-
-### Plantilla `AGENTS.md` (ligera, ~1.2 KB)
-
-```markdown
-# AGENTS.md — <Nombre del Proyecto>
-
-## 1. Qué es este proyecto y qué leer al empezar
-Breve descripción en 2 líneas.
-- Al iniciar cualquier hilo, lee `ESTADO.md` (mantenlo < 100 líneas).
-- Lee `docs/ARQUITECTURA.md` solo si la tarea toca infraestructura o diseño global.
-
-## 2. Entorno y Comandos Clave
-- Entorno Python: `.venv/bin/python` (nunca instalar paquetes globalmente).
-- Despliegue (si aplica): `./scripts/deploy.sh <app> [--dry-run]`.
-- Variables y API keys: `.env` local (ignorado por Git) o `~/.config/mi-infra/.env.shared`.
-
-## 3. Invariantes y Eficiencia de Tokens
-- **Modo uso vs. diseño:** en tareas rutinarias trabaja solo sobre los datos de entrada/salida sin alterar `scripts/` ni la arquitectura base salvo petición explícita.
-- **Ahorro de tokens:** usa `rg`/`grep` antes de leer archivos largos; no vuelques salidas extensas por terminal; no inspecciones carpetas ignoradas (`data/`, `outputs/`) salvo que se pida.
-- **Seguridad y Git automático:** al cerrar un **hito verificado**, actualiza `ESTADO.md`, comprueba con `git status` que no hay `.env`, claves ni datos privados, y ejecuta `git add`, `git commit` y `git push` automáticamente.
-```
-
-### Plantilla `ESTADO.md`
-
-```markdown
-# ESTADO.md — <Nombre del Proyecto>
-
-*Última actualización: YYYY-MM-DD*
-
-## Qué funciona ahora
-- [x] Infraestructura base inicializada.
-
-## Pendiente / Próximos pasos
-- [ ] Siguiente hito concreto.
-```
-
-### Plantilla `.gitignore` base
-
-```gitignore
-# Secretos y entorno
-.env
-.env.*
-!.env.example
-*.key
-*.pem
-*credentials*.json
-*service_account*.json
-
-# Entornos y cachés
-.venv/
-venv/
-__pycache__/
-*.pyc
-node_modules/
-.DS_Store
-
-# Datos locales y salidas
-data/
-outputs/
-busquedas/
-*.db
-*.sqlite
-*.log
-```
+## Criterio de salida de Fase 4
+- [ ] Si reclamaste el crédito de Gemini API: prueba de listado devuelve `HTTP 200`, clave guardada solo en `.env.shared` (`chmod 600`) y topes/alertas configurados.
+- [ ] Si elegiste Colab GPU (macOS/Linux o WSL2): `colab usage` funciona sin sesiones huérfanas.
+- [ ] `gh auth status` activo y plantillas copiadas desde [`plantillas/`](plantillas/).
+- [ ] Backups cifrados configurados y probados en [`EXTRA_BACKUPS_Y_RESTAURACION.md`](EXTRA_BACKUPS_Y_RESTAURACION.md).
