@@ -1,103 +1,132 @@
-# Fase 2 — Conseguir y aprovisionar el servidor gratuito en Oracle Cloud (Always Free)
+# Fase 2 — Conseguir y aprovisionar el servidor en Oracle Cloud (Always Free)
+
+*Última verificación: diciembre de 2026 · T3 Code v0.1.17*
 
 > **Ejecutada desde T3 Code.**
-> **Objetivo de esta capa:** conseguir una máquina virtual **gratuita para siempre** en Oracle Cloud (`VM.Standard.A1.Flex` ARM64 con hasta **4 OCPU y 24 GB de RAM**, o `E2.1.Micro` como respaldo), generar el par de claves SSH desde T3 Code y verificar el primer acceso SSH.
+> **Objetivo de esta capa:** aprovisionar una máquina virtual ARM64 en **Oracle Cloud** dentro de las cuotas **Always Free** (o `E2.1.Micro` como respaldo), generar el par de claves SSH de forma segura y verificar el primer acceso SSH.
 
 ---
 
 ## 1. Qué estamos haciendo (en 30 segundos) y quién hace cada parte
 
-En lugar de comprar un ordenador físico encendido 24/7 en casa, vamos a usar una máquina virtual gratuita de **Oracle Cloud** con **4 núcleos ARM64 y 24 GB de RAM** (más que suficiente para alojar decenas de webapps, bots y bases de datos).
-- **Clave SSH (`ed25519`):** es como una llave física criptográfica de dos mitades (la **pública** se la damos a Oracle y la **privada** se queda en tu PC). Sustituye a las contraseñas y hace imposible los ataques por fuerza bruta.
-- **VCN / Security List:** es el cortafuegos externo de Oracle Cloud; decide qué puertos pueden entrar desde Internet (`80` y `443` para web HTTPS).
+En lugar de mantener un ordenador físico encendido 24/7 en casa, usaremos una VM en la nube de **Oracle Cloud** suficiente para alojar webapps, bots y bases de datos ligeras.
+- **Clave SSH (`ed25519`):** llave criptográfica de dos mitades (la **pública** se entrega a Oracle y la **privada** se queda en tu PC protegida por frase de paso). Sustituye a las contraseñas.
+- **VCN / Security List:** cortafuegos externo de Oracle Cloud; decide qué puertos pueden entrar desde Internet (`80` y `443` para HTTPS, y `22` restringido temporalmente hasta activar Tailscale).
 
 | Tarea | Quién la hace |
 | :--- | :--- |
-| Generar el par de claves SSH seguras (`ed25519`) y preparar `~/.ssh/` | **T3 Code** (automático) |
-| Registrarse en Oracle Cloud (`cloud.oracle.com`) y verificar identidad/tarjeta | **Humano** (en el navegador, guiado paso a paso por T3 Code) |
-| Crear la instancia Compute y pegar la clave pública que te entrega T3 Code | **Humano** (guiado paso a paso) |
-| Abrir puertos `80` y `443` en la VCN / Security List de Oracle | **Humano** (guiado paso a paso) |
-| Probar la conexión SSH inicial y dejar listo el paso a Fase 3 | **T3 Code** (automático) |
+| Generar el par de claves SSH seguras (`ed25519`) y preparar `~/.ssh/` | **T3 Code** (automático, con tu confirmación) |
+| Registrarse en Oracle Cloud (`cloud.oracle.com`) y verificar identidad/tarjeta | **Humano** (en el navegador, guiado paso a paso) |
+| Crear la instancia Compute y pegar la clave pública | **Humano** (guiado paso a paso) |
+| Abrir puertos `80` y `443` (y acotar `22`) en la Security List | **Humano** (guiado paso a paso) |
+| Verificar huella del servidor, conexión SSH inicial y paso a Fase 3 | **T3 Code** (automático) |
 
 ---
 
-## 2. Paso 2.1 — Generar la clave SSH desde tu PC (T3 Code lo ejecuta)
+## 2. Límites reales Always Free vs PAYG (verifícalos en tu consola)
 
-Antes de entrar en la consola de Oracle, **T3 Code debe generar una clave SSH Ed25519 dedicada** (nunca reutilizar claves genéricas sin control):
+La documentación oficial de Oracle presenta una diferencia importante según el tipo de cuenta:
 
-```bash
-mkdir -p ~/.ssh
-ssh-keygen -t ed25519 -a 64 -f ~/.ssh/ssh-key-oracle.key -C "oracle-cloud" -N ""
-chmod 700 ~/.ssh
-chmod 600 ~/.ssh/ssh-key-oracle.key
-chmod 644 ~/.ssh/ssh-key-oracle.key.pub
-cat ~/.ssh/ssh-key-oracle.key.pub
-```
-*(En Windows PowerShell, `ssh-keygen` viene integrado en Windows 10/11 OpenSSH; T3 Code puede ajustar los permisos ACL con `icacls` si hace falta y mostrarle al usuario el contenido exacto de `ssh-key-oracle.key.pub` listo para copiar.)*
+| Modalidad | OCPU-horas / mes | GB-horas / mes | Equivalencia continua 24/7 |
+| :--- | :---: | :---: | :--- |
+| **Always Free estándar** *(documentación general de Free Tier)* | 1.500 | 9.000 | **2 OCPU / 12 GB RAM** (valor seguro recomendado) |
+| **Cuenta de pago (PAYG)** *(lista oficial de precios de Oracle)* | 3.000 | 18.000 | **Hasta 4 OCPU / 24 GB RAM** |
 
-> **Regla de seguridad:** la clave privada (`ssh-key-oracle.key`) **NUNCA** debe copiarse dentro de un repositorio Git. Solo vive en `~/.ssh/`.
+- **Otros recursos Always Free habituales:** hasta **200 GB** de disco conjunto (boot + block volumes; mínimo 47 GB por boot volume), **10 TB/mes** de tráfico saliente (egress), hasta **2 VMs AMD `VM.Standard.E2.1.Micro`** (`x86_64`, 1 GB RAM) y **1 IP pública IPv4 reservada gratis solo mientras esté adjunta** a un recurso activo (si la dejas desadjunta puede generar cargos).
+- **Verifica siempre en tu consola** (*Billing & Cost Management → Cost Analysis* y *Governance → Limits, Quotas and Usage*) qué franquicia exacta aparece para tu cuenta antes de confirmar la creación.
 
----
-
-## 3. Paso 2.2 — Crear cuenta en Oracle Cloud Free Tier (Humano, guiado por T3 Code)
-
-1. Ir a `https://www.oracle.com/cloud/free/` y crear una cuenta **Oracle Cloud Free Tier**.
-2. **Elegir bien la Home Region (NO se puede cambiar después):**
-   - Si estás en España/Europa, **Spain Central (Madrid)** o **Germany Central (Frankfurt)** / **France Central (Paris)** ofrecen baja latencia.
-   - *Nota importante:* Madrid suele tener menos saturación que Frankfurt en ARM, pero si en cualquier región aparece "Out of capacity", lee el aviso de **Pay-As-You-Go (PAYG)** del Paso 2.3.
-3. Completar la verificación de tarjeta (Oracle realiza una retención temporal de ~1 € que se devuelve automáticamente; mientras uses solo recursos marcados como **Always Free**, la factura mensual es **0,00 €**).
+> [!WARNING]
+> **Reclamación por inactividad en Always Free:** Oracle puede detener o recuperar instancias gratuitas si durante **7 días continuos** coinciden percentil 95 de **CPU < 20 %**, **red < 20 %** y (en Ampere A1) **memoria < 20 %**. Las cuentas **PAYG** están exentas de esta política. **No uses scripts de carga artificial para eludirla:** configura siempre **backups externos cifrados** ([`EXTRA_BACKUPS_Y_RESTAURACION.md`](EXTRA_BACKUPS_Y_RESTAURACION.md)) para no perder datos.
 
 ---
 
-## 4. Paso 2.3 — Crear la instancia Always Free (ARM64 4 OCPU / 24 GB RAM)
+## 3. Paso 2.1 — Generar la clave SSH dedicada (sin sobrescribir claves existentes)
 
-En la consola de Oracle Cloud: **Compute → Instances → Create Instance**.
+Antes de generar nada, comprueba que `~/.ssh/ssh-key-oracle.key` **no exista ya**. Se recomienda **frase de paso (`passphrase`)** junto con `ssh-agent` para que un robo del archivo no permita entrar al servidor.
 
-Configuración recomendada (todo dentro de los límites **Always Free**):
+- **macOS / Linux:**
+  ```bash
+  mkdir -p ~/.ssh && chmod 700 ~/.ssh
+  test -e ~/.ssh/ssh-key-oracle.key && echo "Ya existe: no la sobrescribas" || \
+    ssh-keygen -t ed25519 -a 64 -f ~/.ssh/ssh-key-oracle.key -C "oracle-cloud"
+  chmod 600 ~/.ssh/ssh-key-oracle.key
+  chmod 644 ~/.ssh/ssh-key-oracle.key.pub
+  # Cargar en ssh-agent (en macOS añade --apple-use-keychain):
+  eval "$(ssh-agent -s)"
+  ssh-add ~/.ssh/ssh-key-oracle.key
+  cat ~/.ssh/ssh-key-oracle.key.pub
+  ```
+
+- **Windows (PowerShell):**
+  ```powershell
+  $sshDir = "$HOME\.ssh"
+  $keyPath = "$sshDir\ssh-key-oracle.key"
+  New-Item -ItemType Directory -Force -Path $sshDir | Out-Null
+  if (Test-Path $keyPath) {
+    Write-Host "Ya existe: no la sobrescribas"
+  } else {
+    ssh-keygen -t ed25519 -a 64 -f $keyPath -C "oracle-cloud"
+    icacls $keyPath /inheritance:r /grant:r "${env:USERNAME}:(R)"
+  }
+  Get-Content "$keyPath.pub"
+  ```
+
+> [!NOTE]
+> **Acceso desatendido sin frase de paso:** si necesitas una clave sin `passphrase` (`-N ""`) para automatización consciente, hazlo asumiendo que cualquiera con acceso local al archivo podrá entrar al servidor (en ese caso `-a 64` no aporta protección adicional). La clave privada **nunca** debe entrar en Git ni enviarse por chat.
+
+---
+
+## 4. Paso 2.2 — Crear cuenta en Oracle Cloud Free Tier (Humano)
+
+1. Ve a `https://www.oracle.com/cloud/free/` y crea una cuenta **Oracle Cloud Free Tier**.
+2. **Elige bien la Home Region (NO se puede cambiar después):** selecciona la región más cercana a ti (en Europa suelen dar buena latencia *Spain Central (Madrid)*, *Germany Central (Frankfurt)* o *France Central (Paris)*).
+3. Completa la verificación de identidad y tarjeta (Oracle hace una retención temporal de ~1 € que devuelve; mientras uses solo recursos dentro de tus cuotas Always Free, el gasto objetivo es **0,00 €/mes**).
+
+---
+
+## 5. Paso 2.3 — Crear la instancia Compute (Ampere A1 ARM64)
+
+En la consola: **Compute → Instances → Create Instance**.
+
 1. **Name:** `servidor-personal` (o el nombre que prefieras).
 2. **Image and Shape:**
-   - **Image:** `Canonical Ubuntu 24.04` (versión `aarch64` / ARM64; preferiblemente estándar o Minimal).
-   - **Shape:** **Ampere (`VM.Standard.A1.Flex`)** → seleccionar hasta **4 OCPUs** y **24 GB RAM** (límite gratuito mensual: 3.000 OCPU-horas y 18.000 GB-horas = 1 VM de 4 OCPU + 24 GB RAM encendida 24/7 gratis para siempre).
-3. **Networking:**
-   - Dejar crear VCN nueva con **Assign a public IPv4 address** activado.
-4. **Add SSH keys:**
-   - Seleccionar **"Paste public keys"** y pegar la línea completa de `~/.ssh/ssh-key-oracle.key.pub` generada por T3 Code en el Paso 2.1.
-5. **Boot volume:**
-   - Dejar el tamaño por defecto (47 GB) o subirlo hasta **100–200 GB** (Oracle regala hasta 200 GB totales de Block/Boot Volume Always Free; con **50–100 GB** sobra para Docker + apps + backups temporales).
-6. Pulsar **Create**.
+   - **Image:** `Canonical Ubuntu 24.04` (`aarch64` / ARM64; puedes usar estándar o Minimal).
+   - **Shape:** **Ampere (`VM.Standard.A1.Flex`)** → selecciona **`2 OCPUs` y `12 GB RAM`** como configuración conservadora en Always Free estándar (solo elige `4 OCPUs` / `24 GB` si tu cuenta es PAYG y confirmaste esa franquicia en tu consola).
+3. **Networking:** crear VCN nueva con **Assign a public IPv4 address** activado. *(Opcional: si quieres IP fija para no depender de cambios tras reinicios, puedes convertirla a **Reserved public IP** mientras permanezca adjunta a la VM.)*
+4. **Add SSH keys:** elige **"Paste public keys"** y pega la línea completa de `ssh-key-oracle.key.pub`.
+5. **Boot volume:** deja el tamaño por defecto (47 GB) o ajústalo entre **50 y 100 GB** (recuerda que la suma de todos los boot/block volumes no debe superar los **200 GB** Always Free).
+6. Pulsa **Create**.
 
-### ¿Qué pasa si aparece el error `"Out of capacity for shape VM.Standard.A1.Flex"`?
+### ¿Qué pasa si aparece `"Out of capacity for shape VM.Standard.A1.Flex"`?
 
-Es el tropiezo más habitual en cuentas Free Tier recién creadas porque las cuotas gratuitas de ARM se agotan rápido:
-- **Solución definitiva recomendada (coste 0 €):** actualizar la cuenta de *Free Tier* a **Pay-As-You-Go (PAYG)** desde **Billing & Cost Management → Upgrade and Manage Payment**.
-  - Las cuentas PAYG siguen teniendo **exactamente los mismos recursos Always Free gratis para siempre** (4 OCPU + 24 GB RAM Ampere A1 + 200 GB disco + 10 TB tráfico/mes), pero tienen **prioridad de capacidad** y suelen crear la VM ARM al primer intento.
-  - **Salvaguarda obligatoria tras pasar a PAYG:** ir a **Billing & Cost Management → Budgets → Create Budget** y crear una alerta de presupuesto en **1 €** (aviso por email al llegar al 50 % / 0,50 €). Mientras no crees recursos fuera del cupo Always Free, el gasto real seguirá siendo **0,00 €**.
-- **Alternativa sin pasar a PAYG:** probar otro *Availability Domain* (AD-1 / AD-2 / AD-3), usar 2 OCPU / 12 GB RAM, o empezar con una instancia **`VM.Standard.E2.1.Micro`** (x86_64, 1 GB RAM, Always Free) mientras se libera capacidad ARM.
+Es frecuente en cuentas Free Tier recién creadas. Sigue este orden:
+1. **Sin habilitar facturación:** prueba otro *Availability Domain* (AD-1 / AD-2 / AD-3), prueba `1 OCPU / 6 GB`, espera e inténtalo en otro momento, o arranca con una **`VM.Standard.E2.1.Micro`** (`x86_64`, 1 GB RAM, Always Free) mientras se libera capacidad ARM.
+2. **Alternativa voluntaria que habilita facturación — Pay-As-You-Go (PAYG):** en *Billing & Cost Management → Upgrade and Manage Payment* puedes pasar a PAYG. Suelen tener mejor disponibilidad de capacidad y quedan exentas de reclamación por inactividad, **pero PAYG habilita cargos reales si creas recursos fuera de las franquicias gratuitas**.
+   - **Si decides activar PAYG:** crea una alerta en *Billing & Cost Management → Budgets* (p. ej. **1 €** con aviso al 50 %). Ten en cuenta que **los presupuestos de OCI son avisos evaluados aproximadamente cada 24 horas, no un corte automático de gasto**; revisa también periódicamente los recursos activos y cuotas facturables.
 
 ---
 
-## 5. Paso 2.4 — Abrir puertos 80 y 443 en la VCN de Oracle
+## 6. Paso 2.4 — Configurar puertos en la VCN (Security List)
 
-Para que Caddy pueda emitir certificados HTTPS automáticos (Let's Encrypt) y servir tus futuras webapps:
-
-1. Dentro de la ficha de tu instancia creada, haz clic en la **Subnet** (en *Primary VNIC*).
-2. Haz clic en la **Default Security List**.
-3. Pulsa **Add Ingress Rules** y añade estas dos reglas:
-   - **HTTP:** Source CIDR `0.0.0.0/0`, IP Protocol `TCP`, Destination Port Range `80`.
-   - **HTTPS:** Source CIDR `0.0.0.0/0`, IP Protocol `TCP`, Destination Port Range `443`.
-   - *(El puerto `22` ya viene abierto por defecto; en la Fase 3 lo cerraremos al público si decides entrar exclusivamente por Tailscale.)*
+Dentro de la ficha de la instancia → **Subnet** (*Primary VNIC*) → **Default Security List**:
+1. Añade estas dos reglas de entrada (*Add Ingress Rules*):
+   - **HTTP:** Source CIDR `0.0.0.0/0`, Protocol `TCP`, Destination Port Range `80`.
+   - **HTTPS:** Source CIDR `0.0.0.0/0`, Protocol `TCP`, Destination Port Range `443`.
+2. **SSH (puerto `22`):** si ya conoces tu IP pública doméstica actual, restringe temporalmente la regla del puerto `22` a `<TU_IP>/32` en lugar de `0.0.0.0/0`. En la Fase 3 cerraremos el puerto `22` público una vez que funcione **Tailscale**.
 
 ---
 
-## 6. Paso 2.5 — Verificación inicial de conexión (T3 Code lo ejecuta)
+## 7. Paso 2.5 — Verificación inicial de conexión y huella del servidor
 
-Pide al usuario que te pase la **IP Pública IPv4** de la instancia recién creada y ejecuta:
+Pasa a T3 Code la **IP Pública IPv4** de la instancia (no es un secreto, pero no la publiques en repos públicos). Comprueba primero la **huella de la clave del servidor** desde la consola web de Oracle (*Instance details → Console connection* o logs de arranque si está disponible) antes de aceptar la primera conexión.
 
 ```bash
-ssh -i ~/.ssh/ssh-key-oracle.key -o StrictHostKeyChecking=accept-new ubuntu@<IP_PUBLICA_ORACLE> "uname -a && nproc && free -h && df -h /"
+ssh -i ~/.ssh/ssh-key-oracle.key ubuntu@<IP_PUBLICA_ORACLE> \
+  "uname -m && grep PRETTY_NAME /etc/os-release && nproc && free -h && df -h /"
 ```
 
 ### Criterio de salida de Fase 2
-- [ ] El comando devuelve `aarch64` (Ubuntu 24.04), los cores/RAM esperados y disco disponible.
-- [ ] Puertos `80` y `443` añadidos en la Security List de la VCN.
-- [ ] Listo para pasar a [`FASE_3_RED_SEGURA_Y_STACK_BASE.md`](FASE_3_RED_SEGURA_Y_STACK_BASE.md), donde T3 Code configurará todo el servidor automáticamente.
+- [ ] Arquitectura esperada confirmada: **`aarch64`** (Ampere A1) o **`x86_64`** (si elegiste `E2.1.Micro`), con Ubuntu 24.04, núcleos/RAM y disco previstos.
+- [ ] Puertos `80` y `443` añadidos en la Security List de la VCN (y puerto `22` acotado si fue posible).
+- [ ] Clave privada protegida en `~/.ssh/` (fuera de Git).
+- [ ] Listo para pasar a [`FASE_3_RED_SEGURA_Y_STACK_BASE.md`](FASE_3_RED_SEGURA_Y_STACK_BASE.md).
